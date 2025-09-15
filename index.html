@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抖音去水印下载器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 90%;
+            max-width: 600px;
+            transition: all 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .auth-section {
+            margin-bottom: 30px;
+        }
+
+        .main-section {
+            display: none;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="password"], textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="password"]:focus, textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+        }
+
+        .result-item strong {
+            color: #333;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .download-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            margin-right: 10px;
+            margin-bottom: 10px;
+            width: auto;
+            display: inline-block;
+            padding: 10px 20px;
+        }
+
+        .download-btn:hover {
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success {
+            color: #155724;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 抖音去水印下载器</h1>
+        
+        <!-- 密码验证区域 -->
+        <div class="auth-section" id="authSection">
+            <div class="input-group">
+                <label for="password">请输入访问密码：</label>
+                <input type="password" id="password" placeholder="请输入密码">
+            </div>
+            <button class="btn" onclick="authenticate()">验证密码</button>
+        </div>
+
+        <!-- 主功能区域 -->
+        <div class="main-section" id="mainSection">
+            <div class="input-group">
+                <label for="linkInput">粘贴抖音分享链接：</label>
+                <textarea id="linkInput" placeholder="请粘贴包含抖音链接的文本，例如：\n4.89 03/24 cNJ:/ K@W.md 随意"搭讪"韩国美女，印度富人区的三哥能有多自信？ # 外国人 # 歪果仁真会玩 # 印度 # 旅行 # 看世界  https://v.douyin.com/ZOqdo9qsYuY/  复制此链接，打开Dou音搜索，直接观看视频！"></textarea>
+            </div>
+            <button class="btn" onclick="parseVideo()" id="parseBtn">🔍 开始解析</button>
+            
+            <!-- 结果显示区域 -->
+            <div class="result-section" id="resultSection">
+                <div id="loadingDiv" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    正在解析中，请稍候...
+                </div>
+                <div id="resultContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 密码验证
+        function authenticate() {
+            const password = document.getElementById('password').value;
+            if (password === '123456') {
+                document.getElementById('authSection').style.display = 'none';
+                document.getElementById('mainSection').style.display = 'block';
+                showSuccess('密码验证成功！');
+            } else {
+                showError('密码错误，请重新输入！');
+            }
+        }
+
+        // 提取链接的正则表达式
+        function extractUrl(text) {
+            const urlRegex = /https?:\/\/[^\s]+/g;
+            const matches = text.match(urlRegex);
+            return matches ? matches[0] : null;
+        }
+
+        // 解析视频
+        async function parseVideo() {
+            const linkInput = document.getElementById('linkInput').value.trim();
+            if (!linkInput) {
+                showError('请输入包含抖音链接的文本！');
+                return;
+            }
+
+            const extractedUrl = extractUrl(linkInput);
+            if (!extractedUrl) {
+                showError('未找到有效的链接，请检查输入内容！');
+                return;
+            }
+
+            // 显示加载状态
+            document.getElementById('resultSection').style.display = 'block';
+            document.getElementById('loadingDiv').style.display = 'block';
+            document.getElementById('resultContent').innerHTML = '';
+            document.getElementById('parseBtn').disabled = true;
+
+            try {
+                const apiUrl = `https://api.guijianpan.com/waterRemoveDetail/xxmQsyByAk?ak=893690d4fa1a4df2bf6cdb35fea56b26&link=${encodeURIComponent(extractedUrl)}`;
+                
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+
+                document.getElementById('loadingDiv').style.display = 'none';
+                document.getElementById('parseBtn').disabled = false;
+
+                if (data.code === '10000' && data.content && data.content.success) {
+                    displayResult(data.content);
+                } else {
+                    showError('解析失败：' + (data.msg || '未知错误'));
+                }
+            } catch (error) {
+                document.getElementById('loadingDiv').style.display = 'none';
+                document.getElementById('parseBtn').disabled = false;
+                showError('网络请求失败：' + error.message);
+            }
+        }
+
+        // 显示解析结果
+        function displayResult(content) {
+            const resultHtml = `
+                <div class="success">✅ 解析成功！</div>
+                <div class="result-item">
+                    <strong>📝 视频标题：</strong>
+                    <div>${content.title || '暂无标题'}</div>
+                </div>
+                <div class="result-item">
+                    <strong>🖼️ 封面预览：</strong>
+                    ${content.cover ? `<img src="${content.cover}" alt="视频封面" class="preview-image">` : '<div>暂无封面</div>'}
+                </div>
+                <div class="result-item">
+                    <strong>📥 下载选项：</strong>
+                    <div>
+                        ${content.url ? `<button class="btn download-btn" onclick="downloadFile('${content.url}', 'video.mp4')">📹 下载视频</button>` : ''}
+                        ${content.cover ? `<button class="btn download-btn" onclick="downloadFile('${content.cover}', 'cover.jpg')">🖼️ 下载封面</button>` : ''}
+                    </div>
+                </div>
+            `;
+            document.getElementById('resultContent').innerHTML = resultHtml;
+        }
+
+        // 下载文件
+        function downloadFile(url, filename) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.innerHTML = '❌ ' + message;
+            
+            // 移除之前的错误信息
+            const existingError = document.querySelector('.error');
+            if (existingError) {
+                existingError.remove();
+            }
+            
+            document.querySelector('.container').appendChild(errorDiv);
+            
+            // 3秒后自动移除错误信息
+            setTimeout(() => {
+                if (errorDiv.parentNode) {
+                    errorDiv.remove();
+                }
+            }, 3000);
+        }
+
+        // 显示成功信息
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success';
+            successDiv.innerHTML = '✅ ' + message;
+            
+            document.querySelector('.container').appendChild(successDiv);
+            
+            // 3秒后自动移除成功信息
+            setTimeout(() => {
+                if (successDiv.parentNode) {
+                    successDiv.remove();
+                }
+            }, 3000);
+        }
+
+        // 回车键验证密码
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                authenticate();
+            }
+        });
+
+        // 回车键解析视频
+        document.getElementById('linkInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                parseVideo();
+            }
+        });
+    </script>
+</body>
+</html>
